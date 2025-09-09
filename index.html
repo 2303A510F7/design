@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Factory & Abstract Factory Patterns</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4 font-sans">
+    <div class="bg-white rounded-2xl shadow-xl p-8 max-w-4xl w-full text-left">
+        <h1 class="text-3xl font-bold text-gray-800 text-center mb-6">Design Patterns: Factory & Abstract Factory</h1>
+        <p class="text-gray-600 text-center mb-8">
+            This application demonstrates two powerful creational design patterns. The **Factory Method** centralizes object creation, and the **Abstract Factory** creates a family of related objects.
+        </p>
+
+        <!-- Factory Method Section -->
+        <div class="bg-blue-50 p-6 rounded-2xl border-2 border-blue-200 mb-8">
+            <h2 class="text-2xl font-semibold text-blue-800 mb-4 text-center">Factory Method: Creating Rides</h2>
+            <p class="text-gray-700 text-center mb-4">
+                Select a ride type below. The Factory Method will create the correct object without you needing to know the specific class.
+            </p>
+            <div class="flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-4">
+                <select id="rideTypeSelect" class="w-full md:w-auto rounded-md border-gray-300 shadow-sm p-3 focus:ring-blue-500 focus:border-blue-500">
+                    <option value="Mini">Mini</option>
+                    <option value="Sedan">Sedan</option>
+                    <option value="SUV">SUV</option>
+                    <option value="Auto">Auto</option>
+                </select>
+                <button id="createRideButton" class="w-full md:w-auto bg-blue-600 text-white font-semibold py-3 px-6 rounded-xl shadow-lg hover:bg-blue-700 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50">
+                    Create Ride
+                </button>
+            </div>
+            <div id="factoryResult" class="mt-6 p-4 bg-white rounded-xl border border-gray-300">
+                <h3 class="font-bold text-gray-800">Created Ride Details:</h3>
+                <pre class="whitespace-pre-wrap text-sm text-gray-700 mt-2" id="factoryOutput"></pre>
+            </div>
+        </div>
+
+        <!-- Abstract Factory Section -->
+        <div class="bg-green-50 p-6 rounded-2xl border-2 border-green-200">
+            <h2 class="text-2xl font-semibold text-green-800 mb-4 text-center">Abstract Factory: Creating Vehicle Families</h2>
+            <p class="text-gray-700 text-center mb-4">
+                Choose a vehicle type. The Abstract Factory will create a complete "family" of related objects: a vehicle and its corresponding driver.
+            </p>
+            <div class="flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-4">
+                <select id="vehicleFamilySelect" class="w-full md:w-auto rounded-md border-gray-300 shadow-sm p-3 focus:ring-green-500 focus:border-green-500">
+                    <option value="Mini">Mini Family</option>
+                    <option value="Sedan">Sedan Family</option>
+                    <option value="Auto">Auto Family</option>
+                </select>
+                <button id="createFamilyButton" class="w-full md:w-auto bg-green-600 text-white font-semibold py-3 px-6 rounded-xl shadow-lg hover:bg-green-700 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-opacity-50">
+                    Create Vehicle Family
+                </button>
+            </div>
+            <div id="abstractFactoryResult" class="mt-6 p-4 bg-white rounded-xl border border-gray-300">
+                <h3 class="font-bold text-gray-800">Created Family Details:</h3>
+                <pre class="whitespace-pre-wrap text-sm text-gray-700 mt-2" id="abstractFactoryOutput"></pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Factory Method Implementation ---
+
+        // 1. Define the base class for all ride types.
+        class Ride {
+            constructor(farePerKm, vehicle) {
+                this.type = 'Generic';
+                this.farePerKm = farePerKm;
+                this.vehicle = vehicle;
+            }
+        }
+
+        // 2. Define concrete ride classes.
+        class Mini extends Ride {
+            constructor() {
+                super(8, 'Hatchback');
+                this.type = 'Mini';
+            }
+        }
+        class Sedan extends Ride {
+            constructor() {
+                super(12, 'Sedan');
+                this.type = 'Sedan';
+            }
+        }
+        class SUV extends Ride {
+            constructor() {
+                super(15, 'SUV');
+                this.type = 'SUV';
+            }
+        }
+        class Auto extends Ride {
+            constructor() {
+                super(6, 'Autorickshaw');
+                this.type = 'Auto';
+            }
+        }
+
+        // 3. Implement the Factory Method.
+        class RideFactory {
+            static createRide(type) {
+                switch (type) {
+                    case 'Mini':
+                        return new Mini();
+                    case 'Sedan':
+                        return new Sedan();
+                    case 'SUV':
+                        return new SUV();
+                    case 'Auto':
+                        return new Auto();
+                    default:
+                        throw new Error('Invalid ride type');
+                }
+            }
+        }
+
+        // Get DOM elements for the Factory Method section.
+        const rideTypeSelect = document.getElementById('rideTypeSelect');
+        const createRideButton = document.getElementById('createRideButton');
+        const factoryOutput = document.getElementById('factoryOutput');
+
+        // Event listener to create a ride using the Factory.
+        createRideButton.addEventListener('click', () => {
+            const selectedType = rideTypeSelect.value;
+            const ride = RideFactory.createRide(selectedType);
+            factoryOutput.textContent = `
+Ride Type: ${ride.type}
+Fare Per Km: $${ride.farePerKm}
+Vehicle: ${ride.vehicle}
+            `;
+            console.log("Factory Method created:", ride);
+        });
+
+        // --- Abstract Factory Implementation ---
+
+        // 1. Define products within the family (vehicles and drivers).
+        class Driver {
+            constructor(name, rating, vehicleType) {
+                this.name = name;
+                this.rating = rating;
+                this.vehicleType = vehicleType;
+            }
+        }
+        class MiniDriver extends Driver {
+            constructor() { super('Amit', 4.8, 'Mini'); }
+        }
+        class SedanDriver extends Driver {
+            constructor() { super('Rahul', 4.9, 'Sedan'); }
+        }
+        class AutoDriver extends Driver {
+            constructor() { super('Vikas', 4.7, 'Auto'); }
+        }
+
+        // 2. Define the Abstract Factory interface (as a base class).
+        class VehicleFactory {
+            createVehicle() { throw new Error("Method not implemented."); }
+            createDriver() { throw new Error("Method not implemented."); }
+        }
+
+        // 3. Define concrete factories for each family type.
+        class MiniVehicleFactory extends VehicleFactory {
+            createVehicle() { return new Mini(); }
+            createDriver() { return new MiniDriver(); }
+        }
+        class SedanVehicleFactory extends VehicleFactory {
+            createVehicle() { return new Sedan(); }
+            createDriver() { return new SedanDriver(); }
+        }
+        class AutoVehicleFactory extends VehicleFactory {
+            createVehicle() { return new Auto(); }
+            createDriver() { return new AutoDriver(); }
+        }
+
+        // 4. Implement a client to use the Abstract Factory.
+        class VehicleFamilyProducer {
+            static getFactory(type) {
+                switch (type) {
+                    case 'Mini':
+                        return new MiniVehicleFactory();
+                    case 'Sedan':
+                        return new SedanVehicleFactory();
+                    case 'Auto':
+                        return new AutoVehicleFactory();
+                    default:
+                        throw new Error('Invalid vehicle family type');
+                }
+            }
+        }
+
+        // Get DOM elements for the Abstract Factory section.
+        const vehicleFamilySelect = document.getElementById('vehicleFamilySelect');
+        const createFamilyButton = document.getElementById('createFamilyButton');
+        const abstractFactoryOutput = document.getElementById('abstractFactoryOutput');
+
+        // Event listener to create a family using the Abstract Factory.
+        createFamilyButton.addEventListener('click', () => {
+            const selectedType = vehicleFamilySelect.value;
+            const factory = VehicleFamilyProducer.getFactory(selectedType);
+            
+            // The client only interacts with the factory, not the concrete classes.
+            const vehicle = factory.createVehicle();
+            const driver = factory.createDriver();
+
+            abstractFactoryOutput.textContent = `
+Vehicle Type: ${vehicle.type}
+Fare: $${vehicle.farePerKm} per km
+
+Driver Profile:
+Name: ${driver.name}
+Rating: ${driver.rating}
+Vehicle Type: ${driver.vehicleType}
+            `;
+            console.log("Abstract Factory created a family:", { vehicle, driver });
+        });
+    </script>
+</body>
+</html>
